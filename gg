@@ -1,0 +1,34 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+function NormalizeIcon(iconId)
+    if iconId == nil or tostring(iconId) == "" then return nil end
+    local icon = tostring(iconId):match("^%s*(.-)%s*$")
+    if icon:match("^rbxthumb://") then return icon end
+    local id = icon:match("^rbxassetid://(%d+)$") or icon:match("^assetid://(%d+)$") or icon:match("^[%s]*(%d+)[%s]*$") or icon:match("[?&]id=(%d+)")
+    if not id then return icon end
+    if icon:match("^rbxassetid://") or icon:match("^assetid://") then return "rbxassetid://" .. id end
+    return "rbxthumb://type=Asset&id=" .. id .. "&w=150&h=150"
+end
+
+function SISTEM_uvidomleniya(title, content, duration, iconId, button1, button2, callback)
+    local notification = {
+        Title = title,
+        Text = content,
+        Duration = duration,
+        Icon = NormalizeIcon(iconId)
+    }
+    if button1 or button2 then
+        local Bindable = Instance.new("BindableFunction")
+
+        Bindable.OnInvoke = function(button)
+            if callback then
+                callback(button)
+            end
+        end
+        notification.Button1 = button1
+        notification.Button2 = button2
+        notification.Callback = Bindable
+    end
+    game:GetService("StarterGui"):SetCore("SendNotification", notification)
+end
+
+SISTEM_uvidomleniya("Hi pidor", "gg", 4, 6319951708)
